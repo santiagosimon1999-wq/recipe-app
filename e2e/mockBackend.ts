@@ -36,7 +36,7 @@ export async function installMockBackend(page: Page) {
     const headers = {
       'access-control-allow-origin': '*',
       'access-control-allow-methods': 'GET, HEAD, OPTIONS',
-      'access-control-allow-headers': '*',
+      'access-control-allow-headers': 'authorization, apikey, x-client-info, content-type, accept, accept-profile, profile, prefer, range, range-unit',
       'access-control-expose-headers': 'content-range',
     }
     if (request.method() === 'OPTIONS') {
