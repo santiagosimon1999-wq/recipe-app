@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { installMockBackend, MOCK_BACKEND } from './mockBackend'
 
 const E2E_EMAIL = process.env.E2E_TEST_EMAIL ?? ''
 const E2E_PASSWORD = process.env.E2E_TEST_PASSWORD ?? ''
@@ -141,6 +142,16 @@ async function deleteRecipeByTitleIfPresent(page: Page, title: string) {
 }
 
 test.describe('release gate — signed out smoke', () => {
+  test.beforeEach(async ({ page }) => {
+    if (MOCK_BACKEND) await installMockBackend(page)
+  })
+
+  test('synthetic public community recipe loads without real credentials', async ({ page }) => {
+    test.skip(!MOCK_BACKEND, 'Requires the deterministic read-only fixture')
+    await page.goto('/community')
+    await expect(page.getByRole('button', { name: /^Open E2E rice bowl$/i })).toBeVisible()
+  })
+
   test('auth smoke: app loads and login/sign-up UI is reachable', async ({ page }) => {
     await gotoAuthScreen(page)
     await expectAuthScreen(page)
@@ -535,7 +546,8 @@ test.describe('release gate — signed out smoke', () => {
     await page.setViewportSize({ width: 390, height: 844 })
     await page.goto('/community')
     const cardButton = await getFirstCommunityRecipeCardButton(page)
-    test.skip((await cardButton.count()) === 0, 'No community recipes available')
+    if (MOCK_BACKEND) await expect(cardButton).toBeVisible()
+    else test.skip((await cardButton.count()) === 0, 'No community recipes available')
 
     await cardButton.click()
     const recipeModal = page.locator('.recipe-modal')
@@ -549,7 +561,8 @@ test.describe('release gate — signed out smoke', () => {
     await page.setViewportSize({ width: 1280, height: 800 })
     await page.goto('/community')
     const cardButton = await getFirstCommunityRecipeCardButton(page)
-    test.skip((await cardButton.count()) === 0, 'No community recipes available')
+    if (MOCK_BACKEND) await expect(cardButton).toBeVisible()
+    else test.skip((await cardButton.count()) === 0, 'No community recipes available')
 
     await cardButton.click()
     const recipeModal = page.locator('.recipe-modal')
@@ -567,7 +580,8 @@ test.describe('release gate — signed out smoke', () => {
     await page.setViewportSize({ width: 390, height: 844 })
     await page.goto('/community')
     const cardButton = await getFirstCommunityRecipeCardButton(page)
-    test.skip((await cardButton.count()) === 0, 'No community recipes available')
+    if (MOCK_BACKEND) await expect(cardButton).toBeVisible()
+    else test.skip((await cardButton.count()) === 0, 'No community recipes available')
 
     await cardButton.click()
     const stickyBar = page.getByTestId('recipe-modal-sticky-actions')
@@ -662,7 +676,8 @@ test.describe('release gate — signed out smoke', () => {
   test('signed-out like opens Join Savora prompt', async ({ page }) => {
     await page.goto('/community')
     const likeButton = page.getByRole('button', { name: /^Like recipe$/i }).first()
-    test.skip((await likeButton.count()) === 0, 'No community recipes available to like')
+    if (MOCK_BACKEND) await expect(likeButton).toBeVisible()
+    else test.skip((await likeButton.count()) === 0, 'No community recipes available to like')
 
     await likeButton.click()
     await expect(page.getByRole('dialog')).toBeVisible()
@@ -872,7 +887,8 @@ test.describe('release gate — authenticated core flows', () => {
   test('post-login redirect returns guest to previous page', async ({ page }) => {
     await page.goto('/community')
     const likeButton = page.getByRole('button', { name: /^Like recipe$/i }).first()
-    test.skip((await likeButton.count()) === 0, 'No community recipes available to like')
+    if (MOCK_BACKEND) await expect(likeButton).toBeVisible()
+    else test.skip((await likeButton.count()) === 0, 'No community recipes available to like')
 
     await likeButton.click()
     await page.getByRole('button', { name: /Continue to login/i }).click()
