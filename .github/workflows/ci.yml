@@ -8,7 +8,8 @@ on:
 
 jobs:
   verify:
-    # Playwright 1.60 in package-lock does not support Ubuntu 26.04.\n    runs-on: ubuntu-24.04
+    # Playwright 1.60 in package-lock does not support Ubuntu 26.04.
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
 
