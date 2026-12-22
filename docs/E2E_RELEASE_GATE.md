@@ -30,7 +30,21 @@ GitHub Actions (`.github/workflows/ci.yml`) runs **logged-out** tests only:
 | Activity feed (signed out) | `/following` shows auth gate |
 | Creator (signed out) | `/creator` shows auth gate |
 
-These pass with **no** env vars.
+CI sets `E2E_MOCK_BACKEND=1` to build the preview with a reserved
+`.invalid` URL and a non-secret placeholder key. Playwright intercepts backend
+requests with synthetic, read-only fixtures and blocks other external requests.
+The signed-out community fixture is required to render, so recipe modal and
+engagement tests cannot silently skip for lack of data. This does not test
+Supabase Auth or RLS; the authenticated release gate still requires a dedicated
+test backend.
+
+To reproduce the credential-free CI suite locally (without a previously running preview):
+```bash
+E2E_MOCK_BACKEND=1 npm run test:e2e
+```
+
+Do not combine mock mode and authenticated test credentials. Ordinary
+production builds and the app's existing configuration checks are unchanged.
 
 ## What requires test credentials
 
@@ -85,7 +99,7 @@ npm run lint
 npm test
 npm run build
 npm run test:e2e:install
-npm run test:e2e                                    # logged-out gate (CI parity)
+E2E_MOCK_BACKEND=1 npm run test:e2e                 # logged-out gate (CI parity)
 # With credentials exported:
 npm run test:e2e                                    # full authenticated gate
 ```
@@ -94,7 +108,7 @@ npm run test:e2e                                    # full authenticated gate
 
 | Context | Credentials | Tests run |
 |---|---|---|
-| GitHub Actions CI | None | Logged-out smoke only |
+| GitHub Actions CI | None; `E2E_MOCK_BACKEND=1` | Logged-out smoke against read-only fixtures |
 | Local release gate | `E2E_TEST_*` set | Full suite |
 
 To run authenticated tests in CI, add `E2E_TEST_EMAIL` and `E2E_TEST_PASSWORD` as GitHub Actions secrets and export them in the workflow (not configured by default).

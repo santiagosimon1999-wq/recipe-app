@@ -8,7 +8,8 @@ on:
 
 jobs:
   verify:
-    runs-on: ubuntu-latest
+    # Playwright 1.60 in package-lock does not support Ubuntu 26.04.
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
 
@@ -29,5 +30,7 @@ jobs:
       - name: Production build
         run: npm run build
 
-      - name: E2E smoke (logged out)
+      - name: E2E smoke (logged out, synthetic backend)
+        env:
+          E2E_MOCK_BACKEND: '1'
         run: npm run test:e2e:install && npm run test:e2e
